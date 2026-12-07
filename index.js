@@ -5,31 +5,35 @@ const myResult = document.getElementById("myResult");
 const numbers = document.querySelectorAll(".numbers");
 const operators = document.querySelectorAll(".operators");
 const ERROR_TEXT = "ERROR";
-let firstNumber = 0;
-let secondNumber = 0;
 let operator = "";
 let result = 0;
 let isResultShown = false;
+let isItFirstCalculate = true;
 
 function calculate() {
-  secondNumber = Number(myResult.value);
+  let firstValue = Number(myResult.value);
+  if (isItFirstCalculate) {
+    result = firstValue;
+    isItFirstCalculate = false;
+    return;
+  }
   switch (operator) {
     case "+":
-      result = firstNumber + secondNumber;
+      result += firstValue;
       break;
     case "-":
-      result = firstNumber - secondNumber;
+      result -= firstValue;
       break;
     case "*":
-      result = firstNumber * secondNumber;
+      result *= firstValue;
       break;
     case "/":
-      if (secondNumber === 0) {
+      if (firstValue === 0) {
         myResult.value = ERROR_TEXT;
         operator = "";
         return;
       }
-      result = firstNumber / secondNumber;
+      result /= firstValue;
       break;
   }
 }
@@ -51,16 +55,23 @@ const displayNumber = (element) => {
 const usingOperator = (element) => {
   element.addEventListener("click", () => {
     if (myResult.value === ERROR_TEXT) return;
+
+    if (operator !== "" || isResultShown == true) {
+      calculate();
+      operator = String(element.value);
+    } else {
+      operator = String(element.value);
+      calculate();
+    }
     isResultShown = false;
-    firstNumber = Number(myResult.value);
     myResult.value = 0;
-    operator = String(element.value);
   });
 };
 
 buttonResult.onclick = function () {
   if (!operator || myResult.value === ERROR_TEXT) return;
-
+  calculate();
+  if (myResult.value === ERROR_TEXT) return;
   isResultShown = true;
   result = Number(result.toFixed(10));
   myResult.value = String(result);
@@ -69,11 +80,10 @@ buttonResult.onclick = function () {
 
 buttonClear.onclick = function () {
   myResult.value = 0;
-  firstNumber = 0;
-  secondNumber = 0;
   operator = "";
   result = 0;
   isResultShown = false;
+  isItFirstCalculate = true;
 };
 
 buttonDot.onclick = function () {
